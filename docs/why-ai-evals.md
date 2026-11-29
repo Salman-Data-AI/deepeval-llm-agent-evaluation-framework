@@ -6,7 +6,7 @@
 > 3. What are Evals, and how does DeepEval implement them?
 > 4. What is a Judge LLM and why do we need one?
 >
-> Once you're comfortable with these concepts, `test_agent.py` (the first test file) will make immediate sense.
+> Once you're comfortable with these concepts, `evals/test_TracingComponentsTest.py` (the first test file) will make immediate sense.
 
 ---
 
@@ -33,7 +33,7 @@ An AI Agent is an LLM that can **take actions** — it decides which tools to ca
 - The agent calls unnecessary extra tools, wasting time and money.
 - The agent ignores its system prompt instructions (goes off-brand, gives long answers when told to be brief).
 
-Every one of these failure modes needs a different evaluation strategy. That's why `test_agent.py` uses **TaskCompletionMetric** (did the whole job get done?) and **ToolCorrectnessMetric** (did it pick the right tool?).
+Every one of these failure modes needs a different evaluation strategy. That's why `evals/test_TracingComponentsTest.py` uses **TaskCompletionMetric** (did the whole job get done?) and **ToolCorrectnessMetric** (did it pick the right tool?).
 
 ### 1.2 MCP (Model Context Protocol) Tools
 
@@ -46,7 +46,7 @@ MCP is a protocol that lets AI agents connect to **external tool servers**. Inst
 - Tool names and descriptions come from the MCP server, not from the agent's own code.
 - The agent must correctly identify that a user question about shipping should route to the MCP tool rather than the locally defined tools.
 
-In `test_agent.py`, the fourth golden tests exactly this — it asks "What shipping options do you offer?" and expects the agent to call `get_shipping_options`, which is the MCP-served tool. The testing mechanics are the same (ToolCorrectnessMetric doesn't care whether a tool is local or MCP), but the *integration surface* is wider.
+In `evals/test_TracingComponentsTest.py`, a golden such as "What shipping options do you offer?" would expect the agent to call `get_shipping_options`, the MCP-served tool (not yet in the dataset — a good exercise to add). The testing mechanics are the same (ToolCorrectnessMetric doesn't care whether a tool is local or MCP), but the *integration surface* is wider.
 
 ### 1.3 Chatbots (Multi-Turn Conversations)
 
@@ -183,7 +183,7 @@ DeepEval is an open-source Python framework for evaluating LLM applications. It 
 
 ### How a DeepEval Evaluation Works — Step by Step
 
-Here's what happens when you run a test file like `test_agent.py`:
+Here's what happens when you run a test file like `evals/test_TracingComponentsTest.py`:
 
 ```
 Step 1: Define your test data
@@ -322,7 +322,7 @@ The judge LLM is itself an AI, so it's also non-deterministic. The same agent ou
 
 ---
 
-## 5. Putting It All Together — The Bridge to `test_agent.py`
+## 5. Putting It All Together — The Bridge to `evals/test_TracingComponentsTest.py`
 
 Now you have the full mental model:
 
@@ -334,13 +334,13 @@ Now you have the full mental model:
 
 4. **A Judge LLM does the scoring** — a separate, unbiased model reads the agent's work and grades it.
 
-With this foundation, open `test_agent.py`. You'll see:
+With this foundation, open `evals/test_TracingComponentsTest.py`. You'll see:
 - **Two metrics:** `TaskCompletionMetric` (did the agent do the job?) and `ToolCorrectnessMetric` (did it pick the right tool?).
-- **Four Goldens:** Four test scenarios, each with an input and expected tools.
+- **Two Goldens:** two test scenarios, each with an input and expected tools.
 - **The evaluation loop:** `evals_iterator` walks through each golden, runs the agent, captures the trace, and lets the judge score it.
 - **Cross-vendor setup:** Claude runs the agent, GPT-4o runs the judge.
 
-Everything in `test_agent.py` is a direct application of the concepts from this document. Let's go.
+Everything in `evals/test_TracingComponentsTest.py` is a direct application of the concepts from this document. Let's go.
 
 ---
 
@@ -396,7 +396,7 @@ Everything in `test_agent.py` is a direct application of the concepts from this 
   DeepEval just takes your word for it and scores against expected_tools.
 
   ---
-  In our test_agent.py the same metric works differently:
+  In our evals/test_TracingComponentsTest.py the same metric works differently:
 
   # us — agent runs live, tools captured via tracing
   for golden in dataset.evals_iterator(metrics=[tool_correctness]):

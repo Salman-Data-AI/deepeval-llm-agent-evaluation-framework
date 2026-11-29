@@ -3,7 +3,7 @@ import sys, os
 sys.path.insert( 0, os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) ) )
 
 from deepeval.evaluate import evaluate
-from deepeval.metrics import GEval, ConversationalGEval
+from deepeval.metrics import ConversationalGEval
 from deepeval.test_case import Turn, ConversationalTestCase, MultiTurnParams
 
 from chatbot import chat

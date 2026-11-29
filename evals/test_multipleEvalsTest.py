@@ -2,10 +2,9 @@ import os
 import sys
 sys.path.insert( 0, os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) ) )
 
-from deepeval.contextvars import get_current_golden
 from deepeval.dataset import EvaluationDataset, Golden
 from deepeval.metrics import PromptAlignmentMetric, StepEfficiencyMetric, AnswerRelevancyMetric
-from deepeval.tracing import observe, update_current_trace
+from deepeval.tracing import observe
 from agent_instrumented import support_agent as _support_agent
 
 
@@ -35,5 +34,3 @@ dataset = EvaluationDataset(goldens = [
 for golden in dataset.evals_iterator(metrics = [prompt_alignment,step_efficiency,answer_relevancy]):
     support_agent(golden.input)
 
-
-    #sample output -

@@ -1,14 +1,10 @@
-#Contextual Precision -< Groundtruth (Expected output)
-#50%
-# 5 docs  - LLM(
-
-#Recall - 10 docs-> Top 2 documents = 30% noise
+# Contextual Precision: are the relevant chunks ranked above the irrelevant ones?
+# Contextual Recall: does the retrieved context cover everything in expected_output?
 import os
 import sys
 
 sys.path.insert( 0, os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) ) )
 from deepeval.contextvars import get_current_golden
-from deepeval.dataset import Golden
 from deepeval.dataset import Golden, EvaluationDataset
 from deepeval.metrics import ContextualPrecisionMetric, ContextualRecallMetric, AnswerRelevancyMetric, \
     FaithfulnessMetric
@@ -67,11 +63,5 @@ faithfulMetric = FaithfulnessMetric(
 )
 
 
-
-
-
 for golden in dataset.evals_iterator(metrics=[precisionMetric,recallMetric,relevancyMetric,faithfulMetric]):
     rag_support_agent(golden.input)
-
-
-

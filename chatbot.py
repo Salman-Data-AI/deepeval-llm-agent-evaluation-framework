@@ -30,6 +30,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+from tracing import setup_phoenix
+setup_phoenix("shopease-chatbot")  # no-op unless PHOENIX_TRACING=1 (see tracing.py)
+
 import json
 from openai import OpenAI
 
