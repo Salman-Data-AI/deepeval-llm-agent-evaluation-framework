@@ -23,8 +23,6 @@ def support_agent(user_input: str) -> str:
     return _support_agent( user_input )
 
 
-
-
 task_completion = TaskCompletionMetric(threshold=0.7,model="gpt-4o")
 
 tool_correctness = ToolCorrectnessMetric()
@@ -40,4 +38,3 @@ dataSet = EvaluationDataset(goldens= [
 
 for golden in dataSet.evals_iterator(metrics =[task_completion,tool_correctness]):
     support_agent(golden.input)
-

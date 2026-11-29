@@ -3,31 +3,36 @@ agent_instrumented.py
 =====================
 SAME agent as agent_plain.py, with DeepEval observability added.
 
-What changed vs agent_plain.py? Only 4 things — all marked with "NEW":
+What changed vs agent_plain.py? The DeepEval changes are marked "NEW":
 
-  (1) Import CallbackHandler from deepeval.integrations.langchain
-  (2) Build the callback handler once (no metrics baked in — metrics are
-      attached by the test file at run time)
-  (3) Pass it via config={"callbacks": [...]} on .invoke()
-  (4) (Optional) Add @observe on the outer Python wrapper so any
-      non-LangChain code we add later (guardrails, post-processing)
-      also shows up as spans
+  (1) Import CallbackHandler (and update_current_trace)
+  (2) Build the callback handler once (no metrics baked in; metrics are
+      attached by the eval script at run time)
+  (3) Pass it via config={"callbacks": [...]} on .invoke(), and set the
+      clean reply on the trace with update_current_trace(output=...)
 
-That's it. Four lines, and now QA can run component-level evals
-without ever touching this file again.
+The fourth step, wrapping the entry point with @observe, lives in the eval
+scripts (evals/), so this file stays free of test logic.
+
+Separately from DeepEval, this version also:
+  - loads one extra tool (get_shipping_options) from mcp_server.py over MCP
+  - runs the agent async (ainvoke via asyncio.run), because MCP tools are async-only
+  - adds a "category" field to each order (not yet returned by
+    get_order_status, so the agent can't see it)
 """
 
 import asyncio
 import os
-
-import nest_asyncio
-nest_asyncio.apply()
+import sys
 
 from dotenv import load_dotenv
 from langchain_anthropic import ChatAnthropic
 from langchain_mcp_adapters.client import MultiServerMCPClient
 
 load_dotenv()
+
+from tracing import setup_phoenix
+setup_phoenix("shopease-agent")  # no-op unless PHOENIX_TRACING=1 (see tracing.py)
 from langchain_core.tools import tool
 from langchain.agents import create_agent
 
@@ -82,7 +87,7 @@ llm = ChatAnthropic(model="claude-sonnet-4-6", temperature=0)
 _mcp_tools = asyncio.run(
     MultiServerMCPClient({
         "shopease": {
-            "command": "python",
+            "command": sys.executable,  # same interpreter/venv as this process
             "args": [os.path.join(os.path.dirname(os.path.abspath(__file__)), "mcp_server.py")],
             "transport": "stdio",
         }

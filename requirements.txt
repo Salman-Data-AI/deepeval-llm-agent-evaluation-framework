@@ -1,8 +1,16 @@
-deepeval
-langchain
-langchain-openai
-langchain-anthropic
-langgraph
-langchain-core
-openai
-python-dotenv
+# Pinned to the versions the course is taught with. DeepEval's API changes often.
+deepeval==4.3.6
+langchain==1.5.2
+langchain-core==1.8.5
+langchain-openai==1.8.5
+langchain-anthropic==1.7.13
+langchain-mcp-adapters==0.3.2
+langgraph==1.2.24
+mcp==1.30.0
+openai==3.60.0
+python-dotenv==1.2.4
+
+# Optional: local trace UI (server runs separately via uvx; see docs/phoenix.md)
+arize-phoenix-otel==0.17.3
+openinference-instrumentation-langchain==0.1.90
+openinference-instrumentation-openai==0.1.77

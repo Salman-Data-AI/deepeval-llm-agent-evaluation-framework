@@ -1,4 +1,4 @@
-#Assertion - Judge LLM (Expected output) -> Actual output
+# GEval: a judge LLM compares actual_output against expected_output.
 import sys, os
 
 sys.path.insert( 0, os.path.dirname( os.path.dirname( os.path.abspath( __file__ ) ) ) )
@@ -42,20 +42,3 @@ dataset = EvaluationDataset(goldens = [
 
 for golden in dataset.evals_iterator(metrics=[correctness]):
     support_agent(golden.input)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
